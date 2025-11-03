@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>爱心飘字祝福</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+        }
+        body {
+            background: #000;
+            height: 100vh;
+        }
+        .heart {
+            position: absolute;
+            color: #ff3864;
+            font-size: 24px;
+            pointer-events: none;
+            animation: float 8s linear infinite;
+        }
+        /* 控制按钮样式 */
+        .controls {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 100;
+            display: flex;
+            gap: 15px;
+        }
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 30px;
+            background: #ff3864;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+            opacity: 0.8;
+        }
+        button:hover {
+            opacity: 1;
+        }
+        button:disabled {
+            background: #999;
+            cursor: not-allowed;
+        }
+        /* 初始提示 */
+        .tip {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #fff;
+            font-size: 18px;
+            z-index: 99;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="tip">点击"开始"按钮<br>开启爱心飘字效果</div>
+    <div class="controls">
+        <button id="start">开始</button>
+        <button id="stop" disabled>停止</button>
+    </div>
+
+    <script>
+        const body = document.body;
+        const startBtn = document.getElementById('start');
+        const stopBtn = document.getElementById('stop');
+        const tip = document.querySelector('.tip');
+        let isRunning = false;
+        let floatInterval;
+
+        // 飘字内容（可自定义，支持表情和文字）
+        const texts = [
+            '❤', '爱你', '❤️', '思念', '平安', 
+            'Happy', '💕', '祝福', '好运', '温暖'
+        ];
+
+        // 创建爱心元素
+        function createHeart() {
+            if (!isRunning) return;
+            
+            const heart = document.createElement('div');
+            heart.className = 'heart';
+            // 随机选择文字
+            heart.innerText = texts[Math.floor(Math.random() * texts.length)];
+            // 随机大小
+            const size = Math.random() * 20 + 16;
+            heart.style.fontSize = `${size}px`;
+            // 随机初始位置（水平居中附近，垂直顶部）
+            const left = Math.random() * window.innerWidth;
+            heart.style.left = `${left}px`;
+            heart.style.top = `-${size}px`; // 从屏幕顶部外开始
+            // 随机颜色
+            const colors = ['#ff3864', '#ff6b8b', '#ff9ebb', '#ffc2d1'];
+            heart.style.color = colors[Math.floor(Math.random() * colors.length)];
+            // 随机透明度
+            heart.style.opacity = Math.random() * 0.5 + 0.5;
+            // 随机动画时长
+            const duration = Math.random() * 10 + 8;
+            heart.style.animationDuration = `${duration}s`;
+            
+            body.appendChild(heart);
+
+            // 动画结束后移除元素
+            setTimeout(() => {
+                if (heart.parentNode) {
+                    body.removeChild(heart);
+                }
+            }, duration * 1000);
+        }
+
+        // 漂浮动画（通过CSS实现，此处定义关键帧）
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes float {
+                0% {
+                    transform: translateY(0) rotate(0deg);
+                    opacity: 0.5;
+                }
+                50% {
+                    opacity: 1;
+                }
+                100% {
+                    transform: translateY(${window.innerHeight}px) rotate(720deg);
+                    opacity: 0;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // 开始飘字
+        startBtn.addEventListener('click', () => {
+            if (isRunning) return;
+            isRunning = true;
+            startBtn.disabled = true;
+            stopBtn.disabled = false;
+            tip.style.display = 'none'; // 隐藏提示
+            // 每隔300ms创建一个新爱心
+            floatInterval = setInterval(createHeart, 300);
+        });
+
+        // 停止飘字
+        stopBtn.addEventListener('click', () => {
+            isRunning = false;
+            startBtn.disabled = false;
+            stopBtn.disabled = true;
+            clearInterval(floatInterval);
+            // 移除所有爱心元素
+            document.querySelectorAll('.heart').forEach(heart => {
+                heart.remove();
+            });
+            tip.style.display = 'block'; // 显示提示
+        });
+
+        // 适配手机屏幕旋转
+        window.addEventListener('resize', () => {
+            // 重新计算动画终点位置
+            style.textContent = `
+                @keyframes float {
+                    0% {
+                        transform: translateY(0) rotate(0deg);
+                        opacity: 0.5;
+                    }
+                    50% {
+                        opacity: 1;
+                    }
+                    100% {
+                        transform: translateY(${window.innerHeight}px) rotate(720deg);
+                        opacity: 0;
+                    }
+                }
+            `;
+        });
+    </script>
+</body>
+</html>
